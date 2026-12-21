@@ -18,7 +18,7 @@ OUT = ROOT / "output"
 
 
 def dipole_positions():
-    """52 x 52 regularly spaced equivalent dipoles, ten kilometres below the reference sphere."""
+
     lon = np.repeat(np.linspace(-10.15, 5.15, 52), 52)
     lat = np.tile(np.linspace(4.85, 20.15, 52), 52)
     return to_xyz(lon, lat, -10.)
@@ -46,10 +46,7 @@ def to_xyz(lon_deg, lat_deg, height_km):
 
 
 def field_from_dipoles(obs_xyz, src_xyz, moment, chunk=160):
-    """Return nT using the same 100 multiplier as main_matrix_R.m.
 
-    Coordinates are metres; moment is A m^2. 100 = 1e9 * mu0/(4*pi).
-    """
     result = np.empty_like(obs_xyz)
     for i in range(0, len(obs_xyz), chunk):
         dr = obs_xyz[i:i+chunk, None, :] - src_xyz[None, :, :]
@@ -62,7 +59,7 @@ def field_from_dipoles(obs_xyz, src_xyz, moment, chunk=160):
 
 
 def local_basis(lon, lat):
-    """Columns are unit vectors for local east, north and outward radial."""
+
     lon, lat = np.broadcast_arrays(np.deg2rad(lon), np.deg2rad(lat))
     zero = np.zeros_like(lon)
     east = np.stack((-np.sin(lon), np.cos(lon), zero), axis=-1)
@@ -86,7 +83,7 @@ COMPONENTS = ("Bx", "By", "Bz", "Br", "Btheta", "Bphi")
 
 
 def equivalent_dipole_design(observation_xyz, source_xyz):
-    """Map stacked source moments in A m² to stacked Cartesian field in nT."""
+
     n_obs = len(observation_xyz)
     n_src = len(source_xyz)
     displacement = observation_xyz[:, None, :] - source_xyz[None, :, :]
@@ -107,7 +104,7 @@ def equivalent_dipole_design(observation_xyz, source_xyz):
 
 
 def normal_equations(observation_xyz, source_xyz, field, block_size):
-    """Accumulate the lower triangle of GᵀG and Gᵀb without storing the full G."""
+
     n_parameters = 3 * len(source_xyz)
     gram = np.zeros((n_parameters, n_parameters), order="F")
     rhs = np.zeros(n_parameters)
@@ -120,7 +117,7 @@ def normal_equations(observation_xyz, source_xyz, field, block_size):
 
 
 def absolute_column_sum(gram, chunk=64):
-    """Return max(sum(abs(GᵀG), axis=0)) from its stored lower triangle."""
+   
     column_sum = np.zeros(len(gram))
     row_sum = np.zeros(len(gram))
     for start in range(0, len(gram), chunk):
@@ -132,14 +129,14 @@ def absolute_column_sum(gram, chunk=64):
 
 
 def solve_moments(gram, rhs, field):
-    """Replicate MATLAB conjugate-gradient L₂ followed by warm-started L₁ FISTA."""
+  
     data_norm_squared = np.dot(field.ravel(), field.ravel())
 
     def gram_product(vector):
         return dsymv(1.0, gram, vector, lower=1)
 
     def training_rms(vector):
-        # Algebraically the norm of b − Gm. All observations contributed to gram and rhs.
+
         residual_squared = data_norm_squared + np.dot(vector, gram_product(vector) - 2.0 * rhs)
         return np.sqrt(max(0.0, residual_squared) / field.size)
 
@@ -147,7 +144,7 @@ def solve_moments(gram, rhs, field):
         return abs(current - previous) / (previous + np.finfo(float).eps) < RELATIVE_RMS_TOLERANCE
 
     l2_rms = []
-    # Start with one A m² for each dipole moment component.
+   
     moment = np.ones(len(rhs))
     residual = rhs - (gram_product(moment) + LAMBDA_L2 * moment)
     direction = residual.copy()
@@ -185,7 +182,7 @@ def solve_moments(gram, rhs, field):
 
 
 def six_components(work, longitude, latitude):
-    """Match the supplied validation table's Bx, By, Bz, Br, Btheta, Bphi order."""
+ 
     east_north_up = np.einsum("ni,nij->nj", work, local_basis(longitude, latitude))
     return np.column_stack((work, east_north_up[:, 2], -east_north_up[:, 1], east_north_up[:, 0]))
 
@@ -214,7 +211,7 @@ def main():
     savemat(out / "dipole_location.mat", {"D": sources}, do_compression=True)
     savemat(out / "Xk_L1rb.mat", {"Xk_L1rb": moment[:, None]}, do_compression=True)
 
-    # The published surface grid has 151 x 151 points and longitude-major ordering.
+
     longitude = np.repeat(np.linspace(-10., 5., 151), 151)
     latitude = np.tile(np.linspace(5., 20., 151), 151)
     surface = field_from_dipoles(to_xyz(longitude, latitude, 0.), sources, moments)
