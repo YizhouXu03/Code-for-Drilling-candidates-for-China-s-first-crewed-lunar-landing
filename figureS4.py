@@ -58,7 +58,7 @@ def signed_lon(lon):
 
 
 def north_axis(lon, lat):
-    """Return north-equivalent longitude and latitude, preserving the axis."""
+
     lon, lat = np.broadcast_arrays(lon, lat)
     return (lon + 180 * (lat < 0)) % 360, np.abs(lat)
 
@@ -71,7 +71,7 @@ def polar_xy(lon, lat):
 
 
 def read_catalogue(path=DATA / "literature_poles.xls"):
-    """Plot the published solutions by category; archived sensitivity cases are separate."""
+
     groups = defaultdict(list)
     for role in ('nominal', 'alternate', 'cluster', 'crater'):
         for row in read_rows(path, role):
@@ -133,11 +133,7 @@ def save_figure(fig, directory, name):
 
 
 def moment_to_pole(moment, source_lon, source_lat):
-    """Dipolar VGP under M parallel to a single local palaeofield.
 
-    The pole is conditional on source direction, unidirectional remanence,
-    axial dipolar field, and known magnetic polarity. Antipode is also given.
-    """
     lon, lat = np.deg2rad([source_lon, source_lat])
     east = np.array([-np.sin(lon), np.cos(lon), 0.0])
     north = np.array([-np.sin(lat)*np.cos(lon), -np.sin(lat)*np.sin(lon), np.cos(lat)])
@@ -157,7 +153,7 @@ def moment_to_pole(moment, source_lon, source_lat):
 
 
 def local_basis(lon, lat):
-    """Columns are unit vectors for local east, north and outward radial."""
+
     lon, lat = np.broadcast_arrays(np.deg2rad(lon), np.deg2rad(lat))
     zero = np.zeros_like(lon)
     east = np.stack((-np.sin(lon), np.cos(lon), zero), axis=-1)
@@ -202,7 +198,7 @@ def plot_polar_poles(out, row, groups, *, name="FigureS4", data_dir=DATA):
             ax.text(-.80*rr, -.60*rr, f"{90-rr:g}°N", fontsize=8.5, color=INK,
                     path_effects=[patheffects.withStroke(linewidth=1.9, foreground="white")])
         draw_literature(ax, groups, polar_xy)
-        # R01 is a northern-hemisphere source; its location remains geographic.
+        
         source_angle = np.deg2rad(row["lon_E"])
         source_radius = 90 - row["lat_N"]
         ax.scatter(source_radius * np.sin(source_angle), source_radius * np.cos(source_angle),
