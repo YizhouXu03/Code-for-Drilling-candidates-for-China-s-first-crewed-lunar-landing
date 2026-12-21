@@ -1,4 +1,4 @@
-"""Calculate terrain slopes, select candidate work stations and draw Figure S5."""
+
 
 from gravitydata import read_numeric, write_table, write_grid, terrain_grid
 
@@ -34,7 +34,7 @@ def sites_for(data):
 
 
 def ldem16_patches(data, full_windows=False):
-    """Extract native slope windows from the retained Rima Bode LDEM16 crop."""
+
     sx,sy,image=terrain_grid()
     ppd,scale_m=16,0.5
     for name, lon, lat in sites_for(data):
@@ -52,7 +52,7 @@ def ldem16_patches(data, full_windows=False):
 
 
 def sldem2015_patches(data):
-    """Read the native PDS SLDEM2015 windows (heights stored in metres)."""
+
     for name, _, _ in sites_for(data):
         table = read_numeric(data / 'native_512_patches.xls', name)
         # The original tile latitude order can be descending.
@@ -63,7 +63,7 @@ def sldem2015_patches(data):
 
 
 def slope_grid(longitude_deg, latitude_deg, elevation_m):
-    """Use centred differences along east and north on a lunar sphere."""
+
     lon = np.deg2rad(longitude_deg)
     lat = np.deg2rad(latitude_deg)
     z = np.asarray(elevation_m, dtype=float)
@@ -84,7 +84,7 @@ def distance_km(lon, lat, center_lon, center_lat):
 
 
 def choose_stations(patches, centers):
-    """Rank supported low-slope patches close to the original science centres."""
+   
     sites = {name: (lon, lat) for name, lon, lat in centers}
     rows = []
     for name, lon, lat, height in patches:
