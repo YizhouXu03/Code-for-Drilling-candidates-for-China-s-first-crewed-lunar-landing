@@ -141,11 +141,7 @@ def bandpass_weights(degree_max=660):
 
 
 def bouguer_derivatives(lon, lat, cilm, gm, coefficient_radius_m, radius_m, spectral_weight):
-    """Differentiate the fully normalized potential analytically on a sphere.
 
-    East and north derivatives are local arc-length derivatives. Depth is positive
-    inward; hence the first depth derivative is the inward radial acceleration.
-    """
     degree = np.arange(len(spectral_weight))
     rad_lat = np.deg2rad(lat)
     cos_lat, sin_lat = np.cos(rad_lat)[:, None], np.sin(rad_lat)[:, None]
