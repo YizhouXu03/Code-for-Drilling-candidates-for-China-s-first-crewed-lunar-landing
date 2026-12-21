@@ -1,4 +1,4 @@
-"""Recalculate Supplementary Table S1 from the four archived validation files."""
+"""calculate Supplementary Table S1 from the four archived validation files."""
 from argparse import ArgumentParser
 from pathlib import Path
 import struct
@@ -13,7 +13,7 @@ COMPONENTS = ("Bx", "By", "Bz", "Br", "Btheta", "Bphi")
 
 
 def read_xls(path):
-    """Read the BIFF8 numeric and text records used in the supplied XLS tables."""
+
     import pythoncom
     storage = pythoncom.StgOpenStorage(str(Path(path).resolve()), None, 32)
     stream = storage.OpenStream("Workbook", None, 16)
@@ -72,7 +72,7 @@ def calculate(data):
         validation = file["test_lpka50rbde"][:].T.astype(float)
     lon, lat = np.deg2rad(validation[:, :2].T)
     xyz = validation[:, 3:6]
-    # Rows of the rotation matrix point outwards, southwards and eastwards.
+  
     cl, sl = np.cos(lon), np.sin(lon)
     cp, sp = np.cos(lat), np.sin(lat)
     rotation = np.array([[cp*cl, cp*sl, sp], [sp*cl, sp*sl, -cp],
@@ -87,7 +87,7 @@ def calculate(data):
     np.testing.assert_allclose(regional[:, :3], positions, atol=1e-8, rtol=0,
                                err_msg="Regional coordinates differ from the validation file.")
     predictions = [regional[:, 3:]]
-    # The global tables have no position columns and follow validation row order.
+
     for name in ("testrbr20.xls", "testrbt15.xls"):
         spherical = matrix(data / name, ["Br_nT", "Btheta_nT", "Bphi_nT"])
         if spherical.shape != xyz.shape:
