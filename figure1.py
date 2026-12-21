@@ -1,8 +1,5 @@
 """Plot the two lunar-nearside panels in Figure 1.
-
-Usage: python code/figure1.py
 Uses LOLA LDEM16 and the Ravat et al. (2020) model from pyshtools.
-The faint graticule is retained, without its longitude and latitude labels.
 """
 
 from gravitydata import terrain_grid
@@ -57,7 +54,7 @@ def read_lola():
 
 
 def bilinear_sample(lon, lat, z, qlon, qlat):
-    """Bilinear interpolation on the regular lon-lat grid."""
+    
     u = (qlon - lon[0]) / (lon[-1] - lon[0]) * (len(lon) - 1)
     v = (qlat - lat[0]) / (lat[-1] - lat[0]) * (len(lat) - 1)
 
@@ -84,7 +81,7 @@ def bilinear_sample(lon, lat, z, qlon, qlat):
 
 
 def project(lon_deg, lat_deg):
-    """Forward orthographic projection for the nearside."""
+   
     lon = np.deg2rad(np.asarray(lon_deg, dtype=float))
     lat = np.deg2rad(np.asarray(lat_deg, dtype=float))
     visible = np.cos(lat) * np.cos(lon) >= 0.0
@@ -129,7 +126,7 @@ def draw_rima_box(ax):
 
 
 def project_nearside(lon, lat, field):
-    """Sample a longitude–latitude field on the original orthographic grid."""
+    
     xy = np.linspace(-1, 1, N)
     xx, yy = np.meshgrid(xy, xy)
     rho2 = xx**2 + yy**2
@@ -170,9 +167,7 @@ def draw_annotations(ax, letter):
 
 
 def synthesize_ravat(lon, lat):
-    """Degree-450 Schmidt semi-normalized magnetic potential at r=1737.4 km.
-    Evaluate radial and tangential components on a geographic grid.
-    """
+   
     degree_max=450
     cache=Path.home()/"AppData/Local/pyshtools/pyshtools/Cache/6dfa0033d5a7a80525dd1a875736f7cc-viewcontent.cgi"
     if cache.exists():
@@ -220,7 +215,7 @@ def synthesize_ravat(lon, lat):
     return np.sqrt(br**2+bt**2+bp**2)
 
 def make_figure1(data_dir):
-    # The 0.2-degree geographic grid resolves the degree-450 field; project onto the display sphere.
+
     mlon=np.linspace(-90.,90.,901)
     mlat=np.linspace(-89.9999,89.9999,901)
     total=synthesize_ravat(mlon,mlat)
