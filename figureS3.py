@@ -59,11 +59,7 @@ def angular_distance_km(lon1, lat1, lon2, lat2):
 
 
 def moment_to_pole(moment, source_lon, source_lat):
-    """Dipolar VGP under M parallel to a single local palaeofield.
-
-    The pole is conditional on source direction, unidirectional remanence,
-    axial dipolar field, and known magnetic polarity. Antipode is also given.
-    """
+    
     lon, lat = np.deg2rad([source_lon, source_lat])
     east = np.array([-np.sin(lon), np.cos(lon), 0.0])
     north = np.array([-np.sin(lat)*np.cos(lon), -np.sin(lat)*np.sin(lon), np.cos(lat)])
@@ -83,7 +79,7 @@ def moment_to_pole(moment, source_lon, source_lat):
 
 
 def local_basis(lon, lat):
-    """Columns are unit vectors for local east, north and outward radial."""
+
     lon, lat = np.broadcast_arrays(np.deg2rad(lon), np.deg2rad(lat))
     zero = np.zeros_like(lon)
     east = np.stack((-np.sin(lon), np.cos(lon), zero), axis=-1)
@@ -197,7 +193,7 @@ def predict(design, fit):
 
 
 def pole_grid(center, train):
-    """Profile the actual data RMSE over possible pole coordinates, including polarity."""
+
     subset=train[nearby(train,center,2)]
     fitter=DirectionFit(*make_design(subset,source_grid(center,Geometry()),center),
                         subset[:,3:6],center)
