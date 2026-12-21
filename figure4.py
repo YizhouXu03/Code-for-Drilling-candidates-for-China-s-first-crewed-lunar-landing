@@ -1,4 +1,4 @@
-"""Compute Parker magnetization bounds from orbital vectors and plot Figure 4."""
+"""Compute Parker magnetization bounds and plot Figure 4."""
 
 from gravitydata import write_table
 
@@ -163,12 +163,7 @@ def angular_distance_km(lon1, lat1, lon2, lat2):
 
 
 def parker_lower_bound(B_nT, height_km, top_depth_km, thickness_km):
-    """Parker (2003) eq. 13, flat infinite layer, arbitrary M directions.
-
-    For each datum |B| <= Mmax * (mu0/2) * C * ln((h+d+t)/(h+d)).
-    A maximum across data remains a valid single-datum lower bound if all
-    sources are confined to the assumed layer and data contain no external B.
-    """
+ 
     h1 = np.asarray(height_km) + top_depth_km
     integral = (MU0 / 2.0) * PARKER_FACTOR * np.log1p(thickness_km / h1)
     return np.asarray(B_nT) * 1e-9 / integral
