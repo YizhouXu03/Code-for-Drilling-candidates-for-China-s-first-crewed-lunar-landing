@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 def public_file(url, digest, count=None):
-    """Cache verified PDS products outside the project."""
+
     from urllib.request import urlopen
     from hashlib import sha256
     from shutil import copyfileobj
@@ -24,7 +24,7 @@ def public_file(url, digest, count=None):
     return path
 
 def read_coefficients():
-    """Read fully normalized GRGM1200L Bouguer coefficients through degree 660."""
+   
     path = public_file("https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/gggrx_1200l_bouguer_sha.tab",
                        "1916e4c51b48a2724f6710e42eb8ac506e1ddd23e572f2405b258862af5fe153", 26692624)
     with path.open() as f:
@@ -35,7 +35,7 @@ def read_coefficients():
     return a, gm*1e9, radius*1000
 
 def read_xls(path):
-    """Read the BIFF8 numeric and text records used in the supplied XLS tables."""
+  
     import pythoncom
     storage = pythoncom.StgOpenStorage(str(Path(path).resolve()), None, 32)
     stream = storage.OpenStream("Workbook", None, 16)
@@ -138,7 +138,7 @@ def synthesize(lon, lat, coefficients, gm, radius):
     weight = bandpass_weights(degree_max)
     weighted = coefficients * ((degree + 1) * weight)[None, :, None]
 
-    # Evaluate just the needed part of the original extended, sampling-2 DH grid.
+  
     nlat = 2 * (degree_max + 1)
     source_lon = np.arange(-2*nlat, 2*nlat + 1) * (180 / nlat)
     source_lat = 90 - np.arange(nlat + 1) * (180 / nlat)
