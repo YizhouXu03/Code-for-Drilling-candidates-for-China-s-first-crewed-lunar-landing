@@ -1,7 +1,5 @@
-"""Draw Rima Bode Figure 3 from the archived degree-60–660 Bouguer derivatives.
-
-Keep the data folder beside the code folder and run python code/figure3.py.
-The script requires NumPy and Matplotlib and writes a PNG and an SVG.
+"""
+Draw Rima Bode Figure 3 from the archived degree-60–660 Bouguer derivatives.
 """
 
 from gravitydata import read_coefficients, read_numeric, write_table, write_grid
@@ -140,11 +138,7 @@ def bandpass_weights(degree_max=660):
 
 
 def bouguer_derivatives(lon, lat, cilm, gm, coefficient_radius_m, radius_m, spectral_weight):
-    """Differentiate the fully normalized potential analytically on a sphere.
 
-    East and north derivatives are local arc-length derivatives. Depth is positive
-    inward; hence the first depth derivative is the inward radial acceleration.
-    """
     degree = np.arange(len(spectral_weight))
     rad_lat = np.deg2rad(lat)
     cos_lat, sin_lat = np.cos(rad_lat)[:, None], np.sin(rad_lat)[:, None]
@@ -206,7 +200,7 @@ def bouguer_derivatives(lon, lat, cilm, gm, coefficient_radius_m, radius_m, spec
 
 
 def edge_segments(lon, lat, model, horizontal_threshold):
-    """Segment the zero-tilt lines and retain those with a non-weak horizontal gradient."""
+   
     down = model["gravity_inward_mGal"]
     contours = contour_generator(x=lon, y=lat, z=down).lines(0)
     if not contours:
