@@ -1,7 +1,5 @@
-"""Calculate target-gradient overlap and draw Figure 2.
-
-Keep the data folder beside the code folder and run: python code/figure2.py
-The script uses NumPy, Matplotlib and Pillow, and writes a PNG and an SVG.
+"""
+Calculate target-gradient overlap and draw Figure 2.
 """
 
 from gravitydata import read_xls, read_rows, write_grid, terrain_grid
@@ -25,7 +23,7 @@ matplotlib.use("Agg")
 
 
 def read_grid_columns(path, column_names):
-    """Read named grid columns, including BIFF8 continuation sheets."""
+
     blocks=[]
     for name,rows in read_xls(path).items():
         if name=="data" or name.startswith("data_"):
@@ -41,7 +39,7 @@ def read_region(path):
 
 
 def radial_model(data,lon,lat):
-    """Evaluate the regional dipole model at the gravity grid coordinates."""
+  
     sources=load_mat(data/'dipole_location.mat','D')
     moment=load_mat(data/'Xk_L1rb.mat','Xk_L1rb').reshape(3,-1).T
     x,y=np.meshgrid(lon,lat)
@@ -50,7 +48,7 @@ def radial_model(data,lon,lat):
 
 
 def regional_elevation(data, lon, lat):
-    """Interpolate the retained original LDEM16 pixels, without global data."""
+  
     sx,sy,z=terrain_grid()
     heights=z.astype(float)*.0005
     x, y = np.meshgrid(lon, lat)
@@ -199,7 +197,7 @@ def rank_clusters(lon,lat,persistence):
     return records
 
 def name_targets(clusters):
-    # Retain the manuscript's geographic labels: C1 northern, C2 eastern, C3 western.
+    
     northern=max(clusters[:3],key=lambda r:r['lat'])
     other=[r for r in clusters[:3] if r is not northern]
     eastern=max(other,key=lambda r:r['lon']); western=min(other,key=lambda r:r['lon'])
