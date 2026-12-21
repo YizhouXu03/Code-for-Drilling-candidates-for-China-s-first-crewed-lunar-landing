@@ -67,10 +67,7 @@ def model_data(model_dir: Path):
 
 
 def field_from_dipoles(obs_xyz, src_xyz, moment, chunk=160):
-    """Return nT using the same 100 multiplier as main_matrix_R.m.
-
-    Coordinates are metres; moment is A m^2. 100 = 1e9 * mu0/(4*pi).
-    """
+  
     result = np.empty_like(obs_xyz)
     for i in range(0, len(obs_xyz), chunk):
         dr = obs_xyz[i:i+chunk, None, :] - src_xyz[None, :, :]
@@ -105,11 +102,7 @@ def angular_sep(u, v):
 
 
 def moment_to_pole(moment, source_lon, source_lat):
-    """Dipolar VGP under M parallel to a single local palaeofield.
-
-    The pole is conditional on source direction, unidirectional remanence,
-    axial dipolar field, and known magnetic polarity. Antipode is also given.
-    """
+  
     lon, lat = np.deg2rad([source_lon, source_lat])
     east = np.array([-np.sin(lon), np.cos(lon), 0.0])
     north = np.array([-np.sin(lat)*np.cos(lon), -np.sin(lat)*np.sin(lon), np.cos(lat)])
@@ -129,7 +122,7 @@ def moment_to_pole(moment, source_lon, source_lat):
 
 
 def local_basis(lon, lat):
-    """Columns are unit vectors for local east, north and outward radial."""
+
     lon, lat = np.broadcast_arrays(np.deg2rad(lon), np.deg2rad(lat))
     zero = np.zeros_like(lon)
     east = np.stack((-np.sin(lon), np.cos(lon), zero), axis=-1)
@@ -303,7 +296,7 @@ def bootstrap(train, center, train_design, seed, reference):
 
 
 def spatial_validation(train, center, reference):
-    """Hold out each contiguous quadrant of the training window in turn."""
+  
     xy = offsets(train[:, 0], train[:, 1], center)
     groups = 2*(xy[:, 0] >= 0)+(xy[:, 1] >= 0)
     checks = []
@@ -391,7 +384,7 @@ def evaluate_candidate(point, train, test, index):
 
 
 def pole_grid(center, train):
-    """Profile the actual data RMSE over possible pole coordinates, including polarity."""
+
     subset=train[nearby(train,center,2)]
     fitter=DirectionFit(*make_design(subset,source_grid(center,Geometry()),center),
                         subset[:,3:6],center)
@@ -412,7 +405,7 @@ def pole_grid(center, train):
 
 
 def fit_paleopole(data, out):
-    """Fit the isolated peaks and write the reference pole and diagnostic grids."""
+
     out.mkdir(parents=True, exist_ok=True)
     d,m,train,test=model_data(data)
     x,y,_=map_grid(data/"bpc_xyzrb.mat")
@@ -464,7 +457,7 @@ def signed_lon(lon):
 
 
 def north_axis(lon, lat):
-    """Return north-equivalent longitude and latitude, preserving the axis."""
+
     lon, lat = np.broadcast_arrays(lon, lat)
     return (lon + 180 * (lat < 0)) % 360, np.abs(lat)
 
@@ -477,7 +470,7 @@ def polar_xy(lon, lat):
 
 
 def read_catalogue(path=DATA / "literature_poles.xls"):
-    """Plot the published solutions by category; archived sensitivity cases are separate."""
+
     groups = defaultdict(list)
     for role in ('nominal', 'alternate', 'cluster', 'crater'):
         for row in read_rows(path, role):
